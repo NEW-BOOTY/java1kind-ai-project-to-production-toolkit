@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Project-to-Production Toolkit — JAVA1KIND™</title><meta name="description" content="Qualify AI-generated projects against production gates with inventory, placeholder scans, test runs, SBOM and packaging."><style>*{box-sizing:border-box}body{margin:0;background:#070707;color:#d7d7d7;font-family:Verdana,Geneva,sans-serif;line-height:1.65}
+a{color:#e3c565}.top{display:flex;justify-content:space-between;padding:14px 5vw;border-bottom:3px solid #b91c1c;letter-spacing:.18em;text-transform:uppercase;font-size:12px}
+.hero{position:relative}.hero img{width:100%;height:62vh;object-fit:cover;display:block;filter:brightness(.72)}
+.hero .plate{position:absolute;left:5vw;bottom:34px;max-width:760px;background:rgba(5,5,5,.86);border-left:8px solid #c9a227;padding:26px 30px}
+h1{font-family:Georgia,serif;font-size:clamp(32px,5vw,58px);line-height:1.05;margin:8px 0;color:#fff}.kicker{color:#e3c565;letter-spacing:.25em;text-transform:uppercase;font-size:12px}
+.runway{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;padding:14px 5vw;background:#111}.runway span{height:8px;background:#c9a227}.runway span:nth-child(6n){background:#b91c1c}
+main{max-width:1120px;margin:auto;padding:44px 24px}h2{font-family:Georgia,serif;color:#fff;font-size:32px;border-bottom:1px solid #c9a227;padding-bottom:8px}
+.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.gate{background:#151515;border-top:4px solid #c9a227;padding:18px}.gate b{color:#e3c565;letter-spacing:.15em}
+.matrix{width:100%;border-collapse:collapse}.matrix td,.matrix th{border:1px solid #333;padding:11px;text-align:left}.matrix th{color:#e3c565;background:#141414}
+.notice{border:1px solid #b91c1c;background:#180808;padding:18px}.prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.price{background:linear-gradient(160deg,#1b1b1b,#0d0d0d);border:1px solid #c9a227;padding:24px;text-align:center}.amount{font-size:42px;color:#e3c565;font-family:Georgia,serif}
+code{background:#1d1d1d;padding:2px 6px;color:#fff}pre{background:#111;border-left:4px solid #c9a227;padding:16px;overflow:auto}
+footer{text-align:center;padding:34px;border-top:1px solid #333;color:#a8a8a8}</style></head><body>
+<div class="top"><span>JAVA1KIND™ · J1K-APT-014</span><span><a href="#gates">Gates</a> · <a href="#pricing">Pricing</a> · <a href="mailto:Java1kind@programmer.net">Contact</a></span></div>
+<header class="hero"><img src="assets/hero.webp" alt="Black and gold launch gantry corridor leading to a silver production portal">
+<div class="plate"><p class="kicker">Twenty gates. Evidence, not vibes.</p><h1>AI Project-to-Production Toolkit</h1>
+<p>Point it at an AI-generated project. It inventories the code, hunts placeholders, runs the test suite, checks license and documentation, builds a CycloneDX SBOM, packages a ZIP with a SHA-256, and gives a commercial disposition you can defend.</p></div></header>
+<div class="runway" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<main>
+<h2 id="gates">What it actually does</h2>
+<div class="gates">
+<div class="gate"><b>INVENTORY</b><h3>Project scan</h3><p>Files, source/test counts, lines, languages (Python, JavaScript, TypeScript, Go, Rust, Java), README/license/CI/Dockerfile detection, and requirements.txt dependencies.</p></div>
+<div class="gate"><b>G02</b><h3>Placeholder hunt</h3><p>Flags TODO/FIXME/NotImplemented and similar stub patterns with file and line, so unfinished code cannot quietly pass as finished.</p></div>
+<div class="gate"><b>G04</b><h3>Real test execution</h3><p>Runs the project's own suite (pytest, npm test, or go test) in a subprocess with a 120-second timeout and parses pass/fail/skip counts.</p></div>
+<div class="gate"><b>G06</b><h3>Basic security scan</h3><p>Pattern scan for hardcoded credentials, embedded private keys, shell=True, eval(), and debug=True. A finding fails the gate.</p></div>
+<div class="gate"><b>SBOM</b><h3>CycloneDX bill of materials</h3><p>Generates a CycloneDX-style JSON SBOM from the dependency manifest and stores entries per project.</p></div>
+<div class="gate"><b>G17</b><h3>Package + hash</h3><p>Builds a commercial ZIP of the project and records its SHA-256, plus a JSON qualification report.</p></div>
+</div>
+<h2>The gate matrix, honestly</h2>
+<table class="matrix"><tr><th>Gates</th><th>How they are decided</th></tr>
+<tr><td>G01, G02, G03, G04, G06, G07, G08, G16, G17</td><td>Automated from evidence: dependency manifest, placeholders, source presence, test results, security patterns, license file, README, package integrity.</td></tr>
+<tr><td>G05</td><td>Manual by design — business-logic correctness cannot be auto-verified without domain knowledge, and the tool says so.</td></tr>
+<tr><td>G09–G15, G18–G20</td><td>Defined in the framework and reported as SKIPPED until a human verifies them. They are never silently marked passed.</td></tr></table>
+<p>Disposition is one of <strong>COMMERCIAL_RELEASE_READY</strong>, <strong>CUSTOMER_EVALUATION_READY</strong>, or <strong>INCOMPLETE_NOT_FOR_SALE</strong>, based on the required automated gates.</p>
+<div class="notice"><strong>Limitations, stated plainly:</strong> there is no external AI service in the code — no model calls, no cloud analysis; everything is local static analysis and test execution. The security gate is a basic pattern scan, not a full audit. Dependency parsing covers requirements.txt. Passing the automated gates is evidence toward production readiness, not a guarantee of it.</div>
+<h2>Runs locally, no Docker required</h2>
+<p>Flask web app with first-run admin setup, login, CSRF protection, and a local SQLite database. Docker is optional and never required.</p>
+<pre>./install.sh
+./start.sh
+# open http://127.0.0.1:5014</pre>
+<h2 id="pricing">Pricing</h2>
+<div class="prices">
+<div class="price"><h3>Introductory</h3><p class="amount">$19</p><p>Single-user license</p></div>
+<div class="price"><h3>Professional</h3><p class="amount">$38</p><p>Professional use</p></div>
+<div class="price"><h3>Commercial</h3><p class="amount">$64</p><p>Commercial deployment</p></div></div>
+<p>To purchase or ask about licensing, contact <a href="mailto:Java1kind@programmer.net">Java1kind@programmer.net</a>.</p>
+</main><footer><p>JAVA1KIND™</p><p><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="mailto:Java1kind@programmer.net">Java1kind@programmer.net</a></p><p>Copyright © 2026 Devin B. Royal. All Rights Reserved.</p></footer></body></html>

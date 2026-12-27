@@ -1,0 +1,83 @@
+<!-- Copyright © Devin B. Royal. All Rights Reserved. -->
+{% extends "base.html" %}
+{% block sidebar_title %}AI Project-to-Production Toolkit{% endblock %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>AI Project-to-Production Toolkit</h1>
+    <div class="sub">J1K-APT-014 · Copyright © Devin B. Royal. All Rights Reserved.</div>
+  </div>
+  <a href="{{ url_for('main.projects') }}" class="btn btn-primary">+ Add Project</a>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="val">{{ total }}</div>
+    <div class="lbl">Total Projects</div>
+  </div>
+  <div class="stat-card">
+    <div class="val" style="color:var(--success)">{{ qualified }}</div>
+    <div class="lbl">Qualified</div>
+  </div>
+  <div class="stat-card">
+    <div class="val" style="color:var(--danger)">{{ failed_gates }}</div>
+    <div class="lbl">Failed Gates</div>
+  </div>
+  <div class="stat-card">
+    <div class="val" style="color:var(--warning)">{{ total - qualified }}</div>
+    <div class="lbl">Not Yet Qualified</div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Recent Projects</h3>
+  {% if recent %}
+  <table>
+    <thead><tr>
+      <th>Name</th>
+      <th>Language</th>
+      <th>Status</th>
+      <th>Qualified</th>
+      <th>Files</th>
+      <th>Deps</th>
+      <th>Added</th>
+      <th></th>
+    </tr></thead>
+    <tbody>
+    {% for p in recent %}
+    <tr>
+      <td><a href="{{ url_for('main.project_detail', project_id=p.id) }}" style="color:var(--accent);text-decoration:none">{{ p.name }}</a></td>
+      <td>{{ p.language or '—' }}</td>
+      <td>
+        {% if p.status == 'qualified' %}
+          <span class="badge badge-green">{{ p.status }}</span>
+        {% elif p.status == 'error' %}
+          <span class="badge badge-red">{{ p.status }}</span>
+        {% elif p.status == 'pending' %}
+          <span class="badge badge-gray">{{ p.status }}</span>
+        {% else %}
+          <span class="badge badge-yellow">{{ p.status }}</span>
+        {% endif %}
+      </td>
+      <td>
+        {% if p.qualified %}
+          <span class="badge badge-green">YES</span>
+        {% else %}
+          <span class="badge badge-gray">NO</span>
+        {% endif %}
+      </td>
+      <td>{{ p.file_count }}</td>
+      <td>{{ p.dep_count }}</td>
+      <td style="color:var(--muted);font-size:11px">{{ p.created_at.strftime('%Y-%m-%d') }}</td>
+      <td><a href="{{ url_for('main.project_detail', project_id=p.id) }}" class="btn btn-sm">View</a></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="color:var(--muted)">No projects yet. <a href="{{ url_for('main.projects') }}" style="color:var(--accent)">Add one →</a></p>
+  {% endif %}
+</div>
+<!-- Copyright © Devin B. Royal. All Rights Reserved. -->
+{% endblock %}

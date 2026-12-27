@@ -1,0 +1,136 @@
+{
+  "remote": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/14-AI-PROJECT-TO-PRODUCTION",
+  "files": [
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/14-AI-PROJECT-TO-PRODUCTION/CHANGELOG.md",
+      "listed_size": 506,
+      "written_size": 506
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/14-AI-PROJECT-TO-PRODUCTION/INSTALL.md",
+      "listed_size": 542,
+      "written_size": 542
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/14-AI-PROJECT-TO-PRODUCTION/LICENSE.md",
+      "listed_size": 401,
+      "written_size": 401
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/14-AI-PROJECT-TO-PRODUCTION/QUICKSTART.md",
+      "listed_size": 604,
+      "written_size": 604
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/14-AI-PROJECT-TO-PRODUCTION/README.md",
+      "listed_size": 222,
+      "written_size": 222
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/14-AI-PROJECT-TO-PRODUCTION/SECURITY.md",
+      "listed_size": 593,
+      "written_size": 593
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/14-AI-PROJECT-TO-PRODUCTION/START-HERE.md",
+      "listed_size": 738,
+      "written_size": 738
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/14-AI-PROJECT-TO-PRODUCTION/SUPPORT.md",
+      "listed_size": 660,
+      "written_size": 660
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/14-AI-PROJECT-TO-PRODUCTION/VERSION",
+      "listed_size": 6,
+      "written_size": 6
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/14-AI-PROJECT-TO-PRODUCTION/install.sh",
+      "listed_size": 658,
+      "written_size": 658
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/14-AI-PROJECT-TO-PRODUCTION/migrations/001_initial.sql",
+      "listed_size": 223,
+      "written_size": 223
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/14-AI-PROJECT-TO-PRODUCTION/requirements.txt",
+      "listed_size": 186,
+      "written_size": 186
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/14-AI-PROJECT-TO-PRODUCTION/src/app.py",
+      "listed_size": 18664,
+      "written_size": 18664
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/14-AI-PROJECT-TO-PRODUCTION/src/core/qualification_engine.py",
+      "listed_size": 26383,
+      "written_size": 26383
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/14-AI-PROJECT-TO-PRODUCTION/src/templates/base.html",
+      "listed_size": 6832,
+      "written_size": 6832
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/14-AI-PROJECT-TO-PRODUCTION/src/templates/dashboard.html",
+      "listed_size": 2803,
+      "written_size": 2803
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/14-AI-PROJECT-TO-PRODUCTION/src/templates/list.html",
+      "listed_size": 2658,
+      "written_size": 2658
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/14-AI-PROJECT-TO-PRODUCTION/src/templates/login.html",
+      "listed_size": 849,
+      "written_size": 849
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/14-AI-PROJECT-TO-PRODUCTION/src/templates/project_detail.html",
+      "listed_size": 12140,
+      "written_size": 12140
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/14-AI-PROJECT-TO-PRODUCTION/src/templates/projects.html",
+      "listed_size": 6353,
+      "written_size": 6353
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/14-AI-PROJECT-TO-PRODUCTION/src/templates/setup.html",
+      "listed_size": 1011,
+      "written_size": 1011
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/14-AI-PROJECT-TO-PRODUCTION/start.sh",
+      "listed_size": 796,
+      "written_size": 796
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/14-AI-PROJECT-TO-PRODUCTION/status.sh",
+      "listed_size": 424,
+      "written_size": 424
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/14-AI-PROJECT-TO-PRODUCTION/stop.sh",
+      "listed_size": 378,
+      "written_size": 378
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/14-AI-PROJECT-TO-PRODUCTION/tests/test_qualification_engine.py",
+      "listed_size": 8731,
+      "written_size": 8731
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/14-AI-PROJECT-TO-PRODUCTION/uninstall.sh",
+      "listed_size": 407,
+      "written_size": 407
+    }
+  ],
+  "skipped": []
+}

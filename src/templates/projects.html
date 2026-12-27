@@ -1,0 +1,160 @@
+<!-- Copyright © Devin B. Royal. All Rights Reserved. -->
+{% extends "base.html" %}
+{% block sidebar_title %}AI Project-to-Production Toolkit{% endblock %}
+{% block title %}Projects{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Projects</h1>
+    <div class="sub">{{ projects|length }} project{{ 's' if projects|length != 1 else '' }}</div>
+  </div>
+  <button class="btn btn-primary" onclick="document.getElementById('addModal').classList.add('open')">+ Add Project</button>
+</div>
+
+{% if projects %}
+<div class="card" style="padding:0;overflow:hidden">
+<table>
+  <thead><tr>
+    <th>Name</th>
+    <th>Path</th>
+    <th>Language</th>
+    <th>Status</th>
+    <th>Qualified</th>
+    <th>Files</th>
+    <th>Deps</th>
+    <th style="text-align:right">Actions</th>
+  </tr></thead>
+  <tbody>
+  {% for p in projects %}
+  <tr id="row-{{ p.id }}">
+    <td><a href="{{ url_for('main.project_detail', project_id=p.id) }}" style="color:var(--accent);text-decoration:none;font-weight:600">{{ p.name }}</a></td>
+    <td style="color:var(--muted);font-size:12px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ p.path or '—' }}</td>
+    <td>{{ p.language or '—' }}</td>
+    <td id="status-{{ p.id }}">
+      {% if p.status == 'qualified' %}
+        <span class="badge badge-green">{{ p.status }}</span>
+      {% elif p.status == 'error' %}
+        <span class="badge badge-red">{{ p.status }}</span>
+      {% elif p.status == 'pending' %}
+        <span class="badge badge-gray">{{ p.status }}</span>
+      {% else %}
+        <span class="badge badge-yellow">{{ p.status }}</span>
+      {% endif %}
+    </td>
+    <td id="qual-{{ p.id }}">
+      {% if p.qualified %}
+        <span class="badge badge-green">YES</span>
+      {% else %}
+        <span class="badge badge-gray">NO</span>
+      {% endif %}
+    </td>
+    <td id="files-{{ p.id }}">{{ p.file_count }}</td>
+    <td id="deps-{{ p.id }}">{{ p.dep_count }}</td>
+    <td style="text-align:right;white-space:nowrap">
+      <button class="btn btn-sm" onclick="doAnalyze({{ p.id }})">Analyze</button>
+      <button class="btn btn-sm" style="margin-left:4px" onclick="doQualify({{ p.id }})">Qualify</button>
+      <button class="btn btn-sm" style="margin-left:4px" onclick="doSBOM({{ p.id }})">SBOM</button>
+      <a href="{{ url_for('main.project_detail', project_id=p.id) }}" class="btn btn-sm" style="margin-left:4px">View</a>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="card">
+  <p style="color:var(--muted)">No projects yet. Add one above.</p>
+</div>
+{% endif %}
+
+<!-- Toast area -->
+<div id="toast" style="position:fixed;bottom:24px;right:24px;z-index:200;max-width:360px"></div>
+
+<!-- Add Project Modal -->
+<div class="modal-backdrop" id="addModal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <h3>Add Project</h3>
+    <form method="POST" action="{{ url_for('main.projects') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field">
+        <label>Project Name *</label>
+        <input type="text" name="name" required placeholder="e.g. My AI App">
+      </div>
+      <div class="field">
+        <label>Local Path to Analyze</label>
+        <input type="text" name="path" placeholder="e.g. /tmp/j1k-test-project">
+      </div>
+      <div style="display:flex;gap:8px;margin-top:4px">
+        <button type="submit" class="btn btn-primary" style="flex:1">Add Project</button>
+        <button type="button" class="btn" onclick="document.getElementById('addModal').classList.remove('open')">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function toast(msg, ok) {
+  const t = document.getElementById('toast');
+  const d = document.createElement('div');
+  d.style.cssText = 'background:' + (ok ? '#065f46' : '#7f1d1d') + ';color:#fff;padding:12px 16px;border-radius:8px;margin-top:8px;font-size:13px;box-shadow:0 4px 12px #00000060';
+  d.textContent = msg;
+  t.appendChild(d);
+  setTimeout(() => d.remove(), 4000);
+}
+
+async function doAnalyze(id) {
+  toast('Analyzing project ' + id + '…', true);
+  const r = await fetch('/projects/' + id + '/analyze', {
+    method: 'POST',
+    headers: {'X-CSRFToken': document.querySelector('[name=csrf_token]').value}
+  });
+  const j = await r.json();
+  if (j.ok) {
+    document.getElementById('files-' + id).textContent = j.file_count;
+    document.getElementById('deps-' + id).textContent = j.dependencies;
+    document.getElementById('status-' + id).innerHTML = '<span class="badge badge-blue">analyzed</span>';
+    toast('Analyzed: ' + j.file_count + ' files, ' + j.dependencies + ' deps', true);
+  } else {
+    toast('Analyze error: ' + j.error, false);
+  }
+}
+
+async function doQualify(id) {
+  toast('Running qualification on project ' + id + '…', true);
+  const r = await fetch('/projects/' + id + '/qualify', {
+    method: 'POST',
+    headers: {'X-CSRFToken': document.querySelector('[name=csrf_token]').value}
+  });
+  const j = await r.json();
+  if (j.ok) {
+    const passed = j.gates_passed >= (j.gates_passed + j.gates_failed);
+    document.getElementById('qual-' + id).innerHTML = j.gates_failed === 0
+      ? '<span class="badge badge-green">YES</span>'
+      : '<span class="badge badge-gray">NO</span>';
+    document.getElementById('status-' + id).innerHTML = j.gates_failed === 0
+      ? '<span class="badge badge-green">qualified</span>'
+      : '<span class="badge badge-yellow">qual_failed</span>';
+    toast('Qualified: ' + j.gates_passed + ' passed, ' + j.gates_failed + ' failed — ' + j.disposition, j.gates_failed === 0);
+  } else {
+    document.getElementById('status-' + id).innerHTML = '<span class="badge badge-red">error</span>';
+    toast('Qualify error: ' + j.error, false);
+  }
+}
+
+async function doSBOM(id) {
+  toast('Generating SBOM for project ' + id + '…', true);
+  const r = await fetch('/projects/' + id + '/sbom', {
+    method: 'POST',
+    headers: {'X-CSRFToken': document.querySelector('[name=csrf_token]').value}
+  });
+  const j = await r.json();
+  if (j.ok) {
+    const count = (j.sbom.components || []).length;
+    toast('SBOM generated: ' + count + ' component(s)', true);
+  } else {
+    toast('SBOM error: ' + j.error, false);
+  }
+}
+</script>
+<!-- Copyright © Devin B. Royal. All Rights Reserved. -->
+{% endblock %}

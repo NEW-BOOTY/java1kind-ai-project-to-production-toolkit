@@ -1,0 +1,282 @@
+<!-- Copyright © Devin B. Royal. All Rights Reserved. -->
+{% extends "base.html" %}
+{% block sidebar_title %}AI Project-to-Production Toolkit{% endblock %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ project.name }}</h1>
+    <div class="sub">{{ project.path or 'No path set' }} · Added {{ project.created_at.strftime('%Y-%m-%d') }}</div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <a href="{{ url_for('main.download_report', project_id=project.id) }}" class="btn">⬇ Download Report</a>
+    <a href="{{ url_for('main.projects') }}" class="btn">← All Projects</a>
+  </div>
+</div>
+
+<!-- Status bar -->
+<div class="card" style="display:flex;gap:24px;flex-wrap:wrap;padding:16px 20px">
+  <div>
+    <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Status</div>
+    <div id="p-status" style="margin-top:4px">
+      {% if project.status == 'qualified' %}
+        <span class="badge badge-green">{{ project.status }}</span>
+      {% elif project.status == 'error' %}
+        <span class="badge badge-red">{{ project.status }}</span>
+      {% elif project.status == 'pending' %}
+        <span class="badge badge-gray">{{ project.status }}</span>
+      {% else %}
+        <span class="badge badge-yellow">{{ project.status }}</span>
+      {% endif %}
+    </div>
+  </div>
+  <div>
+    <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Qualified</div>
+    <div id="p-qual" style="margin-top:4px">
+      {% if project.qualified %}<span class="badge badge-green">YES</span>
+      {% else %}<span class="badge badge-gray">NO</span>{% endif %}
+    </div>
+  </div>
+  <div>
+    <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Language</div>
+    <div style="margin-top:4px;font-size:13px">{{ project.language or '—' }}</div>
+  </div>
+  <div>
+    <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Files</div>
+    <div id="p-files" style="margin-top:4px;font-size:13px">{{ project.file_count }}</div>
+  </div>
+  <div>
+    <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Source Files</div>
+    <div id="p-src" style="margin-top:4px;font-size:13px">{{ project.function_count }}</div>
+  </div>
+  <div>
+    <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Test Files</div>
+    <div id="p-test" style="margin-top:4px;font-size:13px">{{ project.class_count }}</div>
+  </div>
+  <div>
+    <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Dependencies</div>
+    <div id="p-deps" style="margin-top:4px;font-size:13px">{{ project.dep_count }}</div>
+  </div>
+</div>
+
+<!-- Action buttons -->
+<div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap">
+  <button class="btn btn-primary" onclick="doAnalyze()">Analyze</button>
+  <button class="btn btn-primary" onclick="doQualify()">Qualify</button>
+  <button class="btn btn-primary" onclick="doSBOM()">Generate SBOM</button>
+  <button class="btn" onclick="doTest()">Run Tests</button>
+</div>
+
+<!-- Output area -->
+<div id="output-area" style="display:none" class="card">
+  <h3 id="output-title">Output</h3>
+  <pre id="output-body" style="max-height:300px;overflow-y:auto"></pre>
+</div>
+
+<!-- Qualification Gates -->
+<div class="card">
+  <h3>Qualification Gates <span id="gate-summary" style="font-weight:400;color:var(--muted);font-size:12px">
+    {% if gates %}
+      ({{ gates|selectattr('status','equalto','PASSED')|list|length }} passed,
+       {{ gates|selectattr('status','equalto','FAILED')|list|length }} failed,
+       {{ gates|selectattr('status','equalto','SKIPPED')|list|length }} skipped)
+    {% endif %}
+  </span></h3>
+  <div id="gates-table">
+  {% if gates %}
+  <table>
+    <thead><tr><th>Gate</th><th>Name</th><th>Status</th><th>Detail</th></tr></thead>
+    <tbody>
+    {% for g in gates %}
+    <tr>
+      <td style="font-family:monospace;font-size:12px">{{ g.gate_id }}</td>
+      <td>{{ g.name }}</td>
+      <td>
+        {% if g.status == 'PASSED' %}
+          <span class="badge badge-green">PASSED</span>
+        {% elif g.status == 'FAILED' %}
+          <span class="badge badge-red">FAILED</span>
+        {% elif g.status == 'SKIPPED' %}
+          <span class="badge badge-gray">SKIPPED</span>
+        {% else %}
+          <span class="badge badge-yellow">{{ g.status }}</span>
+        {% endif %}
+      </td>
+      <td style="color:var(--muted);font-size:12px">{{ g.detail or '—' }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="color:var(--muted)">No gate results yet. Click <strong>Qualify</strong> to run the pipeline.</p>
+  {% endif %}
+  </div>
+</div>
+
+<!-- SBOM -->
+<div class="card">
+  <h3>SBOM — Software Bill of Materials ({{ sbom|length }} component{{ 's' if sbom|length != 1 else '' }})</h3>
+  <div id="sbom-table">
+  {% if sbom %}
+  <table>
+    <thead><tr><th>Package</th><th>Version</th><th>License</th><th>Source</th></tr></thead>
+    <tbody>
+    {% for s in sbom %}
+    <tr>
+      <td>{{ s.package_name }}</td>
+      <td style="font-family:monospace;font-size:12px">{{ s.version or '—' }}</td>
+      <td><span class="badge badge-blue">{{ s.license or 'NOASSERTION' }}</span></td>
+      <td style="color:var(--muted);font-size:12px">{{ s.source or '—' }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="color:var(--muted)">No SBOM entries yet. Click <strong>Generate SBOM</strong> above.</p>
+  {% endif %}
+  </div>
+</div>
+
+<!-- Test results placeholder -->
+<div class="card" id="test-results-card" style="display:none">
+  <h3>Test Results</h3>
+  <div id="test-results-body"></div>
+</div>
+
+<div id="toast" style="position:fixed;bottom:24px;right:24px;z-index:200;max-width:360px"></div>
+
+<script>
+const PID = {{ project.id }};
+const CSRF = document.querySelector('meta[name="csrf"]') ? document.querySelector('meta[name="csrf"]').content : '';
+
+function getCsrf() {
+  // pull from any form on the page — setup.html / login.html each have one;
+  // on this page we have no form, so we read the cookie directly
+  const m = document.cookie.match(/csrf_token=([^;]+)/);
+  return m ? decodeURIComponent(m[1]) : '';
+}
+
+function toast(msg, ok) {
+  const t = document.getElementById('toast');
+  const d = document.createElement('div');
+  d.style.cssText = 'background:' + (ok ? '#065f46' : '#7f1d1d') + ';color:#fff;padding:12px 16px;border-radius:8px;margin-top:8px;font-size:13px;box-shadow:0 4px 12px #00000060';
+  d.textContent = msg;
+  t.appendChild(d);
+  setTimeout(() => d.remove(), 5000);
+}
+
+function showOutput(title, text) {
+  document.getElementById('output-area').style.display = '';
+  document.getElementById('output-title').textContent = title;
+  document.getElementById('output-body').textContent = text;
+}
+
+async function doAnalyze() {
+  toast('Analyzing…', true);
+  const r = await fetch('/projects/' + PID + '/analyze', {
+    method: 'POST', headers: {'X-CSRFToken': getCsrf()}
+  });
+  const j = await r.json();
+  if (j.ok) {
+    document.getElementById('p-files').textContent = j.file_count;
+    document.getElementById('p-src').textContent = j.function_count;
+    document.getElementById('p-test').textContent = j.class_count;
+    document.getElementById('p-deps').textContent = j.dependencies;
+    document.getElementById('p-status').innerHTML = '<span class="badge badge-blue">analyzed</span>';
+    showOutput('Analyze Result', JSON.stringify(j, null, 2));
+    toast('Analyzed: ' + j.file_count + ' files, ' + j.dependencies + ' deps', true);
+  } else {
+    document.getElementById('p-status').innerHTML = '<span class="badge badge-red">error</span>';
+    showOutput('Analyze Error', j.error);
+    toast('Error: ' + j.error, false);
+  }
+}
+
+async function doQualify() {
+  toast('Running qualification pipeline…', true);
+  const r = await fetch('/projects/' + PID + '/qualify', {
+    method: 'POST', headers: {'X-CSRFToken': getCsrf()}
+  });
+  const j = await r.json();
+  if (j.ok) {
+    document.getElementById('p-qual').innerHTML = j.gates_failed === 0
+      ? '<span class="badge badge-green">YES</span>'
+      : '<span class="badge badge-gray">NO</span>';
+    document.getElementById('p-status').innerHTML = j.gates_failed === 0
+      ? '<span class="badge badge-green">qualified</span>'
+      : '<span class="badge badge-yellow">qualification_failed</span>';
+
+    // Rebuild gates table
+    let html = '<table><thead><tr><th>Gate</th><th>Name</th><th>Status</th><th>Evidence</th></tr></thead><tbody>';
+    for (const [gid, g] of Object.entries(j.report)) {
+      const cls = g.status === 'PASSED' ? 'badge-green' : g.status === 'FAILED' ? 'badge-red' : 'badge-gray';
+      html += '<tr><td style="font-family:monospace;font-size:12px">' + gid + '</td><td>' + g.name +
+              '</td><td><span class="badge ' + cls + '">' + g.status + '</span></td>' +
+              '<td style="color:var(--muted);font-size:12px">' + (g.evidence || '—') + '</td></tr>';
+    }
+    html += '</tbody></table>';
+    document.getElementById('gates-table').innerHTML = html;
+    document.getElementById('gate-summary').textContent =
+      '(' + j.gates_passed + ' passed, ' + j.gates_failed + ' failed)';
+
+    showOutput('Qualification Result', 'Disposition: ' + j.disposition + '\n' + j.rationale);
+    toast(j.gates_passed + ' passed, ' + j.gates_failed + ' failed — ' + j.disposition, j.gates_failed === 0);
+  } else {
+    document.getElementById('p-status').innerHTML = '<span class="badge badge-red">error</span>';
+    showOutput('Qualification Error', j.error);
+    toast('Qualify error: ' + j.error, false);
+  }
+}
+
+async function doSBOM() {
+  toast('Generating SBOM…', true);
+  const r = await fetch('/projects/' + PID + '/sbom', {
+    method: 'POST', headers: {'X-CSRFToken': getCsrf()}
+  });
+  const j = await r.json();
+  if (j.ok) {
+    const comps = j.sbom.components || [];
+    let html = '<p style="color:var(--muted);margin-bottom:12px">' + comps.length + ' component(s)</p>';
+    if (comps.length) {
+      html += '<table><thead><tr><th>Package</th><th>Version</th><th>License</th></tr></thead><tbody>';
+      for (const c of comps) {
+        const lic = (c.licenses || [{}])[0].license?.id || 'NOASSERTION';
+        html += '<tr><td>' + c.name + '</td><td style="font-family:monospace;font-size:12px">' +
+                c.version + '</td><td><span class="badge badge-blue">' + lic + '</span></td></tr>';
+      }
+      html += '</tbody></table>';
+    }
+    document.getElementById('sbom-table').innerHTML = html;
+    showOutput('SBOM (CycloneDX JSON)', JSON.stringify(j.sbom, null, 2));
+    toast('SBOM generated: ' + comps.length + ' component(s)', true);
+  } else {
+    showOutput('SBOM Error', j.error);
+    toast('SBOM error: ' + j.error, false);
+  }
+}
+
+async function doTest() {
+  toast('Running tests…', true);
+  const r = await fetch('/projects/' + PID + '/test', {
+    method: 'POST', headers: {'X-CSRFToken': getCsrf()}
+  });
+  const j = await r.json();
+  const card = document.getElementById('test-results-card');
+  card.style.display = '';
+  if (j.ok) {
+    document.getElementById('test-results-body').innerHTML =
+      '<p style="margin-bottom:8px"><span class="badge badge-green">' + j.passed + ' passed</span> ' +
+      '<span class="badge badge-red" style="margin-left:4px">' + j.failed + ' failed</span> ' +
+      '<span class="badge badge-gray" style="margin-left:4px">' + j.skipped + ' skipped</span> ' +
+      '<span style="color:var(--muted);font-size:12px;margin-left:8px">' + j.duration + 's</span></p>' +
+      '<pre style="max-height:200px;overflow-y:auto">' + (j.output || '(no output)') + '</pre>';
+    toast(j.passed + ' passed, ' + j.failed + ' failed', j.failed === 0);
+  } else {
+    document.getElementById('test-results-body').innerHTML =
+      '<p style="color:var(--danger)">' + j.error + '</p>';
+    toast('Test error: ' + j.error, false);
+  }
+}
+</script>
+<!-- Copyright © Devin B. Royal. All Rights Reserved. -->
+{% endblock %}
